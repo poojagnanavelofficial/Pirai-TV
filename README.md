@@ -1,12 +1,12 @@
 # Pirai TV
 
-A movie and series browser for Android TV. Pick a landscape for your profile, find something to watch and return to the exact point where you left the preview. Everything works from a directional remote.
+A movie and series browser for Android TV. Pick a landscape for your profile, find a film or series and resume its preview with the TV remote.
 
-![Pirai on Android TV, showing the live TMDB feature and a saved viewing position](docs/screenshots/continue.jpg)
+![Pirai on Android TV. Salt Moon is the first feature in the illustrated collection.](docs/screenshots/home.jpg)
 
-Pirai takes its name from the Tamil word for a crescent moon. The crescent opens around the play symbol at launch. The same night sky appears behind the profile picker, where each viewer can choose a small landscape of their own.
+Pirai takes its name from the Tamil word for a crescent moon. The crescent and play symbol rotate into place at launch. The same night sky appears behind the profile picker, where each viewer can choose a small landscape of their own.
 
-**What plays** • Every Play button opens the [30-second Samplelib MP4](https://samplelib.com/mp4/sample-30s.mp4) in a native Media3 player. TMDB supplies film and series information. Pirai has no rights to stream the films or episodes themselves.
+**What plays** • Every Play button opens the [30-second Samplelib MP4](https://samplelib.com/mp4/sample-30s.mp4) in a native Media3 player. The video is the same for every title and episode. TMDB provides metadata and artwork.
 
 ## Try it
 
@@ -26,6 +26,12 @@ These are 1280 × 720 captures from an Android TV emulator. Open any image to in
 | Choose a profile | Return to a preview |
 | --- | --- |
 | ![Local profile selection](docs/screenshots/profiles.jpg) | ![Live feature with Continue Watching](docs/screenshots/continue.jpg) |
+| **Enter a name with the remote** | **Choose a landscape** |
+| ![D-pad text entry](docs/screenshots/keyboard.jpg) | ![Create a profile](docs/screenshots/create.jpg) |
+| **Discover by type, genre or rating** | **Search for a title** |
+| ![Illustrated catalogue and filters](docs/screenshots/discover.jpg) | ![Search for Moon](docs/screenshots/search.jpg) |
+| **Explore a series** | **Choose an episode** |
+| ![The Last Signal and its seasons](docs/screenshots/series.jpg) | ![Episode selection in season two](docs/screenshots/episodes.jpg) |
 | **Playback paused on a decoded frame** | **Audio tracks reported by the source** |
 | ![Samplelib video in the native player](docs/screenshots/player.jpg) | ![Audio track selector showing English stereo](docs/screenshots/audio.jpg) |
 
@@ -99,6 +105,8 @@ On Windows use `gradlew.bat`. If a downloaded archive lost executable permission
 
 ## Verification
 
+[Read the emulator log excerpt and repeat the remote checks](docs/verification.md).
+
 ```sh
 ./gradlew :app:testDebugUnitTest :app:lintDebug
 # With TMDB configured, force the optional network test to run
@@ -108,11 +116,11 @@ PIRAI_LIVE_TEST=1 ./gradlew :app:testDebugUnitTest --rerun-tasks
 - The configured debug build passed 11 tests including live requests across all ten feeds, movie and TV search, filtered discovery, details, credits, artwork paths, recommendations and season episodes.
 - A separate checkout without a credential built successfully. Ten tests passed and the opt-in live test was skipped.
 - The app ran on the Android SDK’s Android TV API 28 x86 emulator at 1280 × 720 using software emulation. D-pad checks covered profile creation and selection, a rename, live Home and saved progress surviving a relaunch.
-- ExoPlayer fetched the MP4 directly, rendered a video frame and reported 30,465 ms. After pausing at 696 ms and moving forward five seconds, playback reported ready at 5,696 ms. The saved position appeared on Home as **Resume 0:05** after reopening the profile.
+- ExoPlayer fetched the MP4 directly, rendered a video frame and reported 30,465 ms. After pausing at 696 ms and moving forward five seconds, playback reported ready at 5,696 ms. The saved position appeared on Home as **Resume 0:05** after reopening the profile. A separate check on the final APK resumed *Salt Moon* from Continue Watching at the saved 812 ms mark.
 
 ### Limitations and remaining checks
 
-- The emulator ran from the Android SDK command line. The Android Studio GUI and a physical television were unavailable for testing. Software decoding was slow, especially after seeking. Smooth playback, sustained frame rate, audible output and a full uninterrupted run on a TV remain unverified.
+- The emulator ran from the Android SDK command line. The Android Studio GUI and a physical television were unavailable for testing. The recorded five-second seek took almost five minutes to decode under software emulation. Smooth playback, sustained frame rate, audible output and a full uninterrupted run on a TV remain unverified.
 - The reference file contains 1920 × 1080 H.264 video and one AAC stereo track labelled English. The selector lists supported tracks. Switching between multiple languages cannot be tested on this file.
 - Live results and imagery depend on TMDB and the network. The interface and metadata requests use English. Text search reads the first page, plus a second page when filtering by genre or rating. A season displays up to 24 episodes per page, with Previous and Next for longer seasons.
 - This is a development build for Android TV. The local profiles separate viewing preferences on a shared TV and have no sign-in or PIN protection.
