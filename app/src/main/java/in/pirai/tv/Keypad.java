@@ -2,22 +2,23 @@ package in.pirai.tv;
 
 import static in.pirai.tv.Ui.*;
 
-import android.app.Dialog;
 import android.view.*;
 import android.view.inputmethod.EditorInfo;
 import android.widget.*;
 import java.util.Locale;
 
 /** Consistent D-pad input even on TVs without a working system keyboard. */
-final class Keypad extends Dialog {
-  private final Board board;
-  private final EditText target;
+final class Keypad {
+  private final MainActivity activity;
+  final Board board;
+  final EditText target;
   private final TextView preview;
   private final StringBuilder value;
   private final int limit, action;
 
-  Keypad(Ui ui, EditText field, int limit, int action) {
-    super(ui.host, android.R.style.Theme_Material_NoActionBar_Fullscreen);
+  Keypad(MainActivity activity, EditText field, int limit, int action) {
+    this.activity = activity;
+    Ui ui = activity.u;
     this.limit = limit;
     this.action = action;
     target = field;
@@ -68,12 +69,10 @@ final class Keypad extends Dialog {
         SOFT,
         BOLD);
     refresh();
-    setContentView(board);
-    board.select("grid0", 0);
   }
 
   private void refresh() {
-    preview.setText(getContext().getString(R.string.keypad_preview, value));
+    preview.setText(activity.getString(R.string.keypad_preview, value));
   }
 
   private void append(String s) {
@@ -90,12 +89,20 @@ final class Keypad extends Dialog {
   private void accept() {
     target.setText(value.toString().trim());
     target.setSelection(target.length());
-    dismiss();
+    activity.closeKeypad();
     target.onEditorAction(action);
   }
 
-  @Override
-  public boolean dispatchKeyEvent(KeyEvent e) {
+  boolean handle(KeyEvent e) {
+    int code = e.getKeyCode();
+    if (code == KeyEvent.KEYCODE_DPAD_CENTER
+        || code == KeyEvent.KEYCODE_ENTER
+        || code == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+      View focus = board.findFocus();
+      if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled() && focus != null)
+        focus.performClick();
+      return true;
+    }
     if (e.getAction() == KeyEvent.ACTION_DOWN) {
       int k = e.getKeyCode();
       if (board.move(k)) return true;
@@ -108,6 +115,6 @@ final class Keypad extends Dialog {
         return true;
       }
     }
-    return super.dispatchKeyEvent(e);
+    return false;
   }
 }

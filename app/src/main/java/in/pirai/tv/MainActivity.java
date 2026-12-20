@@ -25,6 +25,7 @@ public final class MainActivity extends Activity {
   Art art;
   Ui u;
   Board board;
+  private Keypad keypad;
   boolean returning;
   private int session;
 
@@ -32,6 +33,8 @@ public final class MainActivity extends Activity {
   protected void onCreate(Bundle state) {
     super.onCreate(state);
     fullscreen(this);
+    // The TV keyboard is part of this window. A system IME must not intercept its arrows.
+    getWindow().addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
     u = new Ui(this);
     art = new Art(this);
     profiles = new Profiles(this);
@@ -57,6 +60,7 @@ public final class MainActivity extends Activity {
     scenes.clear();
     user = null;
     board = null;
+    keypad = null;
     FrameLayout f = u.box();
     u.sky(f);
     FrameLayout brand = u.put(f, u.box(), 344, 212, 300, 92);
@@ -134,6 +138,10 @@ public final class MainActivity extends Activity {
   }
 
   void back() {
+    if (keypad != null) {
+      closeKeypad();
+      return;
+    }
     hideKeyboard();
     if (scenes.isEmpty()) {
       finish();
@@ -154,6 +162,10 @@ public final class MainActivity extends Activity {
 
   @Override
   public boolean dispatchKeyEvent(KeyEvent e) {
+    if (keypad != null) {
+      if (keypad.handle(e)) return true;
+      return super.dispatchKeyEvent(e);
+    }
     if (board != null && e.getAction() == KeyEvent.ACTION_DOWN && board.move(e.getKeyCode()))
       return true;
     return super.dispatchKeyEvent(e);
@@ -188,6 +200,27 @@ public final class MainActivity extends Activity {
     super.onDestroy();
   }
 
+  private void showKeypad(EditText target, int limit, int action) {
+    if (keypad != null) return;
+    keypad = new Keypad(this, target, limit, action);
+    // Retain the underlying search results and cursor while the user composes the query.
+    board.page.setVisibility(View.INVISIBLE);
+    board.addView(
+        keypad.board,
+        new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    keypad.board.select("grid0", 0);
+  }
+
+  void closeKeypad() {
+    Keypad closing = keypad;
+    if (closing == null) return;
+    keypad = null;
+    board.removeView(closing.board);
+    board.page.setVisibility(View.VISIBLE);
+    closing.target.requestFocus();
+  }
+
   void hideKeyboard() {
     View focus = getCurrentFocus();
     if (focus != null)
@@ -210,11 +243,11 @@ public final class MainActivity extends Activity {
     field.setPadding(u.px(18), 0, u.px(18), 0);
     field.setImeOptions(action | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
     field.setShowSoftInputOnFocus(false);
-    field.setOnClickListener(v -> new Keypad(u, field, limit, action).show());
+    field.setOnClickListener(v -> showKeypad(field, limit, action));
     field.setOnKeyListener(
         (v, k, e) -> {
           if (k != KeyEvent.KEYCODE_DPAD_CENTER && k != KeyEvent.KEYCODE_ENTER) return false;
-          if (e.getAction() == KeyEvent.ACTION_UP) new Keypad(u, field, limit, action).show();
+          if (e.getAction() == KeyEvent.ACTION_UP) showKeypad(field, limit, action);
           return true;
         });
     return field;
