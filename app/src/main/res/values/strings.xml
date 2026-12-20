@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Pirai</string>
+    <string name="profile_error">Enter a unique profile name.</string>
+    <string name="keypad_preview">%1$s▏</string>
+    <string name="video_opening">Opening sample…</string>
+    <string name="video_buffering">Buffering…</string>
+    <string name="video_retry">Can’t play the Samplelib video. Check your connection and press OK to retry.</string>
+    <string name="video_time">%1$s\u00a0\u00a0/\u00a0\u00a0%2$s</string>
+    <string name="rail_position">%1$d\u00a0\u00a0/\u00a0\u00a0%2$d</string>
+</resources>
