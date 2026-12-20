@@ -6,7 +6,8 @@ A movie and series browser for Android TV. Pick a landscape for your profile, fi
 
 Pirai takes its name from the Tamil word for a crescent moon. The crescent and play symbol rotate into place at launch. The same night sky appears behind the profile picker, where each viewer can choose a small landscape of their own.
 
-**What plays** • Every Play button opens the [30-second Samplelib MP4](https://samplelib.com/mp4/sample-30s.mp4) in a native Media3 player. The video is the same for every title and episode. TMDB provides metadata and artwork.
+**What plays** 
+Every Play button opens the [30-second Samplelib MP4](https://samplelib.com/mp4/sample-30s.mp4) in a native Media3 player. The video is the same for every title and episode. TMDB provides metadata and artwork.
 
 ## Try it
 
