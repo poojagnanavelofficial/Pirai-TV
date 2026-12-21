@@ -39,7 +39,8 @@ class Ui {
     if (android.os.Build.VERSION.SDK_INT >= 30) {
       Window window = a.getWindow();
       window.setDecorFitsSystemWindows(false);
-      WindowInsetsController bars = window.getInsetsController();
+      // Both activities enter fullscreen before setContentView creates the decor.
+      WindowInsetsController bars = window.getDecorView().getWindowInsetsController();
       if (bars != null) {
         bars.hide(WindowInsets.Type.systemBars());
         bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
